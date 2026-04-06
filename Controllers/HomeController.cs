@@ -104,8 +104,9 @@ namespace AmbulanceWay.Controllers
             // Tối ưu truy vấn: Chỉ lấy những cột cần thiết
             var hospitals = await _context.Hospitals
                 .AsNoTracking()
+                .Where(h => h.IsActive)
                 .ToListAsync();
-            
+
             if (!hospitals.Any()) return Json(null);
 
             var nearest = hospitals.Select(h => new
@@ -113,6 +114,8 @@ namespace AmbulanceWay.Controllers
                     h.Id,
                     h.Name,
                     h.Address,
+                    Lat = h.Lat,
+                    Lng = h.Lng,
                     Distance = 6371 * Math.Acos(
                         Math.Cos(Math.PI * lat / 180) *
                         Math.Cos(Math.PI * (double)h.Lat / 180) *
@@ -125,6 +128,34 @@ namespace AmbulanceWay.Controllers
                 .FirstOrDefault();
 
             return Json(nearest);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetDriverInfo()
+        {
+            var username = HttpContext.Session.GetString("USERNAME");
+            if (string.IsNullOrEmpty(username))
+                return Json(new { success = false, message = "Chưa đăng nhập" });
+
+            var driver = await _context.Drivers
+                .AsNoTracking()
+                .FirstOrDefaultAsync(d => d.User.Username == username);
+
+            if (driver == null)
+                return Json(new { success = false, message = "Không tìm thấy thông tin tài xế" });
+
+            var shiftStart = HttpContext.Session.GetString("SHIFT_START") ?? "N/A";
+
+            return Json(new
+            {
+                success = true,
+                driverName = driver.DriverName,
+                station = driver.Station,
+                vehicle = driver.Vehicle,
+                phone = driver.Phone,
+                status = driver.Status,
+                shiftStart = shiftStart
+            });
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

@@ -1,158 +1,532 @@
 @{
-    ViewData["Title"] = "Map";
+    ViewData["Title"] = "Điều phối Cấp cứu - AmbulanceWay";
 }
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 
 <style>
-    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: sans-serif; }
-    #map {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-}
-    
-    .ui-header { 
-        position: absolute; top: 0; left: 0; right: 0; height: 60px; 
-        background: white; display: flex; align-items: center; justify-content: center; 
-        z-index: 1000; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    :root {
+        --primary-red: #d32f2f;
+        --sidebar-width: 360px;
     }
 
-    .ui-container { position: absolute; z-index: 1001; pointer-events: none; width: 100%; height: 100%; top: 0; left: 0; }
-    .ui-btn { pointer-events: auto; cursor: pointer; border: none; border-radius: 4px; font-weight: bold; display: flex; align-items: center; gap: 5px; }
+    body, html { 
+        margin: 0; padding: 0; height: 100%; width: 100%;
+        font-family: 'Inter', sans-serif; overflow: hidden; 
+    }
 
-    .pos-bell { position: absolute; top: 70px; left: 20px; background: none; font-size: 30px; }
-    .pos-complete { position: absolute; top: 75px; left: 80px; background: #28a745; color: white; padding: 8px 15px; }
-    .pos-toggle-route { position: absolute; top: 20px; right: 120px; background: #f8f9fa; border: 1px solid #ccc; padding: 5px 10px; z-index: 1002; }
-    .pos-logout { position: absolute; top: 95px; right: 20px; background: #343a40; color: white; padding: 8px 15px; }
-    .pos-theme { position: absolute; top: 190px; right: 30px; background: white; border-radius: 50%; width: 40px; height: 40px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); justify-content: center; }
-    .pos-locate { position: absolute; bottom: 30px; right: 30px; background: white; border-radius: 50%; width: 50px; height: 50px; box-shadow: 0 2px 10px rgba(0,0,0,0.2); justify-content: center; font-size: 20px; }
+    .app-wrapper { display: flex; height: 100vh; width: 100vw; }
 
-    #badge { background: red; color: white; padding: 2px 6px; border-radius: 50%; font-size: 12px; position: absolute; top: 0; right: -5px; }
+    #sidebar {
+        width: var(--sidebar-width);
+        background: white;
+        display: flex; 
+        flex-direction: column;
+        z-index: 2000;
+        box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+        border-right: 1px solid #ddd;
+    }
+
+    .sidebar-header {
+        padding: 25px 20px;
+        background: var(--primary-red);
+        color: white;
+        display: flex; align-items: center; gap: 12px;
+    }
+
+    .sidebar-header h2 { margin: 0; font-size: 1.2rem; letter-spacing: 1px; }
+
+    .sidebar-content { 
+        flex: 1; padding: 20px; overflow-y: auto; background: #fdfdfd; 
+        display: flex; flex-direction: column;
+    }
+
+    .info-card {
+        background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    }
+
+    .status-box { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    
+    .pulse-dot {
+        width: 12px; height: 12px; border-radius: 50%; background: #4caf50; animation: pulse 2s infinite;
+    }
+
+    .btn-action {
+        width: 100%; padding: 15px; margin-bottom: 12px; border: none; border-radius: 10px;
+        font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.2s;
+    }
+
+    .btn-emergency { background: var(--primary-red); color: white; }
+    .btn-complete { background: #2e7d32; color: white; display: none; }
+    
+    .btn-logout { 
+        background: #fff; 
+        color: #d32f2f; 
+        border: 2px solid #d32f2f;
+        margin-top: auto; 
+    }
+    .btn-logout:hover { background: #fff5f5; }
+
+    .route-info-summary {
+        display: flex; justify-content: space-between; margin: 10px 0;
+        background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #eee;
+    }
+    .route-info-item { text-align: center; flex: 1; }
+    .route-info-item strong { display: block; color: #d32f2f; font-size: 1.1rem; }
+    .route-info-item span { font-size: 0.7rem; color: #666; }
+
+    #badge-count {
+        background: white; color: var(--primary-red); padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 800;
+    }
+
+    #map { flex: 1; position: relative; z-index: 1; }
+
+    #end-shift-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+    }
+
+    .btn-end-shift {
+        background: #d32f2f;
+        color: white;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(211, 47, 47, 0.3);
+        transition: all 0.2s ease;
+    }
+
+    .btn-end-shift:hover {
+        background: #b71c1c;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(211, 47, 47, 0.4);
+    }
+
+    .leaflet-routing-container { display: none !important; }
+
+    .marker-hospital { color: #d32f2f; font-size: 28px; text-shadow: 0 0 3px white; }
+    .marker-patient { color: #007bff; font-size: 28px; text-shadow: 0 0 3px white; }
+
+    #instructions-list {
+        list-style: none; padding: 0; margin: 0;
+    }
+    #instructions-list li {
+        padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: flex-start; gap: 10px;
+        cursor: pointer; transition: background 0.2s;
+    }
+    #instructions-list li:hover { background: #f0f0f0; }
+    #instructions-list li:last-child { border-bottom: none; }
+
+    /* Driver info panel */
+    #driver-toggle-btn {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--primary-red);
+        color: white;
+        border: none;
+        cursor: pointer;
+        z-index: 1001;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    #driver-toggle-btn:hover {
+        background: #b71c1c;
+        transform: scale(1.05);
+        box-shadow: 0 6px 16px rgba(211, 47, 47, 0.4);
+    }
+
+    #driver-info-panel {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        width: 300px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        z-index: 1000;
+        display: none;
+        border: 1px solid #e0e0e0;
+        overflow: hidden;
+    }
+
+    .driver-info-header {
+        background: var(--primary-red);
+        color: white;
+        padding: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .driver-info-header i {
+        font-size: 20px;
+    }
+
+    .driver-info-content {
+        padding: 20px;
+    }
+
+    .driver-info-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+        padding: 8px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .driver-info-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .driver-info-item i {
+        color: var(--primary-red);
+        width: 20px;
+        font-size: 16px;
+    }
+
+    .driver-info-item .label {
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+        min-width: 80px;
+    }
+
+    .driver-info-item .value {
+        color: #666;
+        font-size: 14px;
+        flex: 1;
+    }
+
+    @@keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+    }
 </style>
 
-<div class="ui-header">
-    <h2 style="margin:0;">🚑 AMBULANCE WAY</h2>
-</div>
+<div class="app-wrapper">
+    <aside id="sidebar">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-truck-medical fa-2x"></i>
+            <h2>AMBULANCE WAY</h2>
+        </div>
 
-<div id="map"></div>
+        <div class="sidebar-content">
+            <div class="info-card">
+                <div class="status-box">
+                    <div class="pulse-dot" id="dot"></div>
+                    <span id="status-text" style="color: #4caf50;">SẴN SÀNG TRỰC CA</span>
+                </div>
+                <p id="sub-status" style="margin: 8px 0 0; font-size: 0.85rem; color: #666;">Đang chờ tín hiệu...</p>
+            </div>
 
-<div class="ui-container">
-    <button class="ui-btn pos-bell" onclick="showEmergency()">
-        🔔<span id="badge">0</span>
+            <button class="btn-action btn-emergency" onclick="showEmergency()">
+                <i class="fa-solid fa-bell"></i> NHẬN CA KHẨN CẤP <span id="badge-count">0</span>
+            </button>
+
+            <button class="btn-action btn-complete" id="btnComplete" onclick="completeCase()">
+                <i class="fa-solid fa-circle-check"></i> HOÀN THÀNH NHIỆM VỤ
+            </button>
+
+            <div style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+                <h4 style="font-size: 0.9rem; color: #d32f2f; margin-bottom: 5px;">
+                    <i class="fa-solid fa-map-location-dot"></i> THÔNG TIN LỘ TRÌNH
+                </h4>
+                
+                <div class="route-info-summary" id="routeSummary" style="display: none;">
+                    <div class="route-info-item">
+                        <strong id="totalDistance">0 km</strong>
+                        <span>Khoảng cách</span>
+                    </div>
+                    <div class="route-info-item">
+                        <strong id="totalTime">0 phút</strong>
+                        <span>Thời gian</span>
+                    </div>
+                </div>
+
+                <div id="instructions" style="font-size: 0.8rem; color: #555; background: #f9f9f9; border-radius: 8px; border: 1px solid #eee; max-height: 300px; overflow-y: auto;">
+                    <div id="default-msg" style="padding: 12px;">Chưa có nhiệm vụ nào.</div>
+                    <ul id="instructions-list"></ul>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Nút kết thúc ca ở góc phải dưới -->
+    <div id="end-shift-container">
+        <button class="btn-end-shift" onclick="endShift()">
+            KẾT THÚC CA
+        </button>
+    </div>
+
+    <!-- Nút toggle thông tin driver -->
+    <button id="driver-toggle-btn" onclick="toggleDriverInfo()">
+        <i class="fa-solid fa-user"></i>
     </button>
 
-    <button class="ui-btn pos-complete" onclick="completeCase()">
-        ✔️ Hoàn thành ca
-    </button>
+    <!-- Panel thông tin driver -->
+    <div id="driver-info-panel">
+        <div class="driver-info-header">
+            <i class="fa-solid fa-id-card"></i>
+            <h3 style="margin: 0; font-size: 16px;">THÔNG TIN TÀI XẾ</h3>
+        </div>
+        <div class="driver-info-content">
+            <div class="driver-info-item">
+                <i class="fa-solid fa-user"></i>
+                <div>
+                    <div class="label">Tên:</div>
+                    <div class="value" id="driver-name">Đang tải...</div>
+                </div>
+            </div>
+            <div class="driver-info-item">
+                <i class="fa-solid fa-building"></i>
+                <div>
+                    <div class="label">Trạm:</div>
+                    <div class="value" id="driver-station">Đang tải...</div>
+                </div>
+            </div>
+            <div class="driver-info-item">
+                <i class="fa-solid fa-truck-medical"></i>
+                <div>
+                    <div class="label">Xe:</div>
+                    <div class="value" id="driver-vehicle">Đang tải...</div>
+                </div>
+            </div>
+            <div class="driver-info-item">
+                <i class="fa-solid fa-phone"></i>
+                <div>
+                    <div class="label">SĐT:</div>
+                    <div class="value" id="driver-phone">Đang tải...</div>
+                </div>
+            </div>
+            <div class="driver-info-item">
+                <i class="fa-solid fa-clock"></i>
+                <div>
+                    <div class="label">Bắt đầu ca:</div>
+                    <div class="value" id="driver-shift-start">Đang tải...</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <button class="ui-btn pos-toggle-route" id="toggleRoute" onclick="toggleRoutePanel()">
-        ✕ Ẩn chỉ đường
-    </button>
-
-    <button class="ui-btn pos-logout" onclick="endShift()">
-        🔳 Thoát ca
-    </button>
-
-    <button class="ui-btn pos-theme" onclick="toggleTheme()">
-        🌙
-    </button>
-
-    <button class="ui-btn pos-locate" onclick="locateUser()">
-        📍
-    </button>
+    <main id="map"></main>
 </div>
 
 @section Scripts {
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
 
-<script>
-    var emergencyCases = [
-        { loc: "123 Lê Lợi, Q.1", lat: 10.780, lng: 106.700 },
-        { loc: "456 Nguyễn Huệ, Q.1", lat: 10.770, lng: 106.710 }
-    ];
+    <script>
+        var map, routingControl;
+        var emergencyCases = [
+            { loc: "Chung cư Vinhomes Central Park", lat: 10.7922, lng: 106.7221 },
+            { loc: "Landmark 81 - Sảnh chính", lat: 10.7947, lng: 106.7218 },
+            { loc: "Chợ Bà Chiểu, Bình Thạnh", lat: 10.8015, lng: 106.6988 },
+            { loc: "Pearl Plaza, Bình Thạnh", lat: 10.7997, lng: 106.7188 },
+            { loc: "Bitexco Financial Tower", lat: 10.7717, lng: 106.7042 },
+            { loc: "Saigon Centre, Quận 1", lat: 10.7725, lng: 106.6981 },
+            { loc: "Phú Mỹ Hưng, Quận 7", lat: 10.7308, lng: 106.7221 },
+            { loc: "Crescent Mall, Phú Nhuận", lat: 10.7978, lng: 106.6908 }
+        ];
 
-    function updateBadge() {
-        document.getElementById("badge").innerText = emergencyCases.length;
-    }
+        // Tọa độ Bệnh viện mặc định (Dự phòng nếu không tìm được bệnh viện gần nhất)
+        const hospitalPos = { lat: 10.8031, lng: 106.6934 };
 
-    window.showEmergency = function () {
-        if (emergencyCases.length === 0) {
-            alert("Hết ca cấp cứu");
-            return;
+        async function getNearestHospital(lat, lng) {
+            try {
+                const response = await fetch(`/Home/GetNearestHospital?lat=${lat}&lng=${lng}`);
+                const hospital = await response.json();
+                return hospital ? { lat: hospital.lat, lng: hospital.lng, name: hospital.name } : hospitalPos;
+            } catch (error) {
+                console.error('Lỗi khi tìm bệnh viện gần nhất:', error);
+                return hospitalPos;
+            }
         }
 
-        let msg = "Danh sách ca:\n\n";
-        emergencyCases.forEach((c, i) => {
-            msg += (i + 1) + ". " + c.loc + "\n";
-        });
-
-        let choice = prompt(msg + "\nNhập số để nhận ca:");
-
-        if (choice === null) return;
-
-        let index = parseInt(choice) - 1;
-
-        if (index >= 0 && index < emergencyCases.length) {
-            acceptCase(index);
+        function initMap() {
+            map = L.map('map', { zoomControl: false }).setView([10.7947, 106.7218], 14);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+            L.control.zoom({ position: 'topright' }).addTo(map);
         }
-    };
 
-    function acceptCase(i) {
-        const c = emergencyCases[i];
+        function updateBadge() {
+            document.getElementById("badge-count").innerText = emergencyCases.length;
+        }
 
-        navigator.geolocation.getCurrentPosition(function (p) {
+        window.showEmergency = async function () {
+            if (emergencyCases.length === 0) return alert("Hết ca chờ!");
+            let msg = "DANH SÁCH CA CHỜ:\n\n";
+            emergencyCases.forEach((c, i) => msg += (i + 1) + ". " + c.loc + "\n");
+            let choice = prompt(msg + "\nNhập số thứ tự để nhận ca:");
+            let index = parseInt(choice) - 1;
+            if (index >= 0 && index < emergencyCases.length) {
+                await acceptCase(index);
+            }
+        };
+
+        window.focusStep = function(lat, lng) {
+            map.flyTo([lat, lng], 18, {
+                animate: true,
+                duration: 1.5
+            });
+        };
+
+        async function acceptCase(i) {
+            const data = emergencyCases[i];
+            document.getElementById("status-text").innerText = "ĐANG DI CHUYỂN";
+            document.getElementById("status-text").style.color = "red";
+            document.getElementById("dot").style.background = "red";
+            
+            // Tìm bệnh viện gần nhất từ vị trí bệnh nhân
+            const nearestHospital = await getNearestHospital(data.lat, data.lng);
+            
+            // Cập nhật text hiển thị lộ trình mới
+            document.getElementById("sub-status").innerText = "Từ: " + data.loc + " -> " + (nearestHospital.name || "Bệnh viện gần nhất");
+            
+            document.getElementById("btnComplete").style.display = "flex";
+            document.getElementById("routeSummary").style.display = "flex";
+            document.getElementById("default-msg").style.display = "none";
+
             if (routingControl) map.removeControl(routingControl);
 
+            // THAY ĐỔI: Waypoints đi từ Bệnh nhân đến Bệnh viện gần nhất
             routingControl = L.Routing.control({
                 waypoints: [
-                    L.latLng(p.coords.latitude, p.coords.longitude),
-                    L.latLng(c.lat, c.lng)
+                    L.latLng(data.lat, data.lng),        // Điểm xuất phát: Bệnh nhân
+                    L.latLng(nearestHospital.lat, nearestHospital.lng) // Điểm kết thúc: Bệnh viện gần nhất
                 ],
-                createMarker: function () { return null; }
+                lineOptions: { styles: [{ color: '#d32f2f', weight: 6, opacity: 0.8 }] },
+                createMarker: function(idx, wp) {
+                    return L.marker(wp.latLng, {
+                        icon: L.divIcon({
+                            // idx 0 là điểm bắt đầu (Bệnh nhân), idx 1 là điểm đích (BV)
+                            className: idx === 0 ? 'marker-patient' : 'marker-hospital',
+                            html: idx === 0 ? '<i class="fa-solid fa-location-dot"></i>' : '<i class="fa-solid fa-hospital"></i>',
+                            iconSize: [30, 30], iconAnchor: [15, 15]
+                        })
+                    });
+                }
+            }).on('routesfound', function(e) {
+                var routes = e.routes;
+                var summary = routes[0].summary;
+                var coords = routes[0].coordinates; 
+                
+                document.getElementById('totalDistance').innerText = (summary.totalDistance / 1000).toFixed(1) + " km";
+                document.getElementById('totalTime').innerText = Math.round(summary.totalTime / 60) + " phút";
+                
+                var listContainer = document.getElementById('instructions-list');
+                listContainer.innerHTML = ""; 
+                
+                routes[0].instructions.forEach(function(instr) {
+                    var li = document.createElement('li');
+                    var stepCoord = coords[instr.index]; 
+                    
+                    var icon = '<i class="fa-solid fa-location-arrow" style="color: #666; margin-top: 3px;"></i>';
+                    if(instr.type.includes("Left")) icon = '<i class="fa-solid fa-arrow-turn-up fa-rotate-270" style="color: #3b82f6;"></i>';
+                    if(instr.type.includes("Right")) icon = '<i class="fa-solid fa-arrow-turn-up fa-rotate-90" style="color: #ef4444;"></i>';
+                    
+                    li.innerHTML = `${icon} <span>${instr.text} (${Math.round(instr.distance)}m)</span>`;
+                    
+                    li.onclick = function() {
+                        focusStep(stepCoord.lat, stepCoord.lng);
+                    };
+                    
+                    listContainer.appendChild(li);
+                });
             }).addTo(map);
 
             emergencyCases.splice(i, 1);
             updateBadge();
+            
+            // Fly tới vị trí bệnh nhân để bắt đầu lộ trình cứu hộ
+            map.flyTo([data.lat, data.lng], 16);
+        }
+
+        window.completeCase = function () {
+            if (routingControl) {
+                map.removeControl(routingControl);
+                routingControl = null;
+                document.getElementById("status-text").innerText = "SẴN SÀNG TRỰC CA";
+                document.getElementById("status-text").style.color = "#4caf50";
+                document.getElementById("dot").style.background = "#4caf50";
+                document.getElementById("sub-status").innerText = "Đang chờ tín hiệu...";
+                document.getElementById("btnComplete").style.display = "none";
+                document.getElementById("routeSummary").style.display = "none";
+                document.getElementById("instructions-list").innerHTML = "";
+                document.getElementById("default-msg").style.display = "block";
+                alert("Nhiệm vụ hoàn thành! 🚑");
+            }
+        };
+
+        window.endShift = function () {
+            if (confirm("Kết thúc ca trực?")) window.location.href = '/Account/Logout';
+        };
+
+        // Toggle driver info panel
+        window.toggleDriverInfo = function() {
+            const panel = document.getElementById('driver-info-panel');
+            const isVisible = panel.style.display === 'block';
+            
+            if (isVisible) {
+                panel.style.display = 'none';
+            } else {
+                panel.style.display = 'block';
+                loadDriverInfo();
+            }
+        };
+
+        // Load driver information
+        async function loadDriverInfo() {
+            try {
+                const response = await fetch('/Home/GetDriverInfo');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('driver-name').textContent = data.driverName;
+                    document.getElementById('driver-station').textContent = data.station;
+                    document.getElementById('driver-vehicle').textContent = data.vehicle;
+                    document.getElementById('driver-phone').textContent = data.phone;
+                    document.getElementById('driver-shift-start').textContent = data.shiftStart;
+                } else {
+                    // Hiển thị thông báo lỗi
+                    document.getElementById('driver-name').textContent = 'Lỗi tải dữ liệu';
+                    document.getElementById('driver-station').textContent = data.message;
+                    document.getElementById('driver-vehicle').textContent = '-';
+                    document.getElementById('driver-phone').textContent = '-';
+                    document.getElementById('driver-shift-start').textContent = '-';
+                }
+            } catch (error) {
+                console.error('Lỗi khi tải thông tin tài xế:', error);
+                document.getElementById('driver-name').textContent = 'Lỗi kết nối';
+                document.getElementById('driver-station').textContent = '-';
+                document.getElementById('driver-vehicle').textContent = '-';
+                document.getElementById('driver-phone').textContent = '-';
+                document.getElementById('driver-shift-start').textContent = '-';
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            initMap();
+            updateBadge();
         });
-    }
-
-    window.completeCase = function () {
-        if (routingControl) {
-            map.removeControl(routingControl);
-            routingControl = null;
-            alert("Đã hoàn thành ca 🚑");
-        }
-    };
-
-    window.locateUser = function () {
-        coreLocateUser();
-    };
-
-    window.toggleTheme = function () {
-        coreToggleTheme();
-    };
-
-    window.endShift = function () {
-        if (confirm("Xác nhận thoát ca?"))
-            window.location.href = '/Account/Logout';
-    };
-
-    window.toggleRoutePanel = function () {
-        var p = document.querySelector(".leaflet-routing-container");
-        if (p) {
-            var isHidden = p.style.display === "none";
-            p.style.display = isHidden ? "block" : "none";
-            document.getElementById("toggleRoute").innerText =
-                isHidden ? "✕ Hiện chỉ đường" : "✕ Ẩn chỉ đường";
-        }
-    };
-
-    document.addEventListener("DOMContentLoaded", function () {
-        initAmbulanceMap();
-        updateBadge();
-    });
-</script>
+    </script>
 }

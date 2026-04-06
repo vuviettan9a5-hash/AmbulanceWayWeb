@@ -1,0 +1,37 @@
+@model IEnumerable<AmbulanceWay.Models.Driver>
+
+@{
+    ViewData["Title"] = "Trang Admin";
+}
+
+<h1>Trang quản trị</h1>
+
+<h2>Danh sách tài xế</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Tên tài xế</th>
+            <th>Trạm</th>
+            <th>Phương tiện</th>
+            <th>Số điện thoại</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var driver in Model)
+        {
+            <tr>
+                <td>@driver.DriverName</td>
+                <td>@driver.Station</td>
+                <td>@driver.Vehicle</td>
+                <td>@driver.Phone</td>
+                <td>@driver.Status</td>
+                <td>
+                    <a asp-controller="Driver" asp-action="Profile" asp-route-id="@driver.Id">Xem chi tiết</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

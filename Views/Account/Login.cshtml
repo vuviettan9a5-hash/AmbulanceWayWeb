@@ -7,44 +7,180 @@
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AmbulanceWay - Đăng nhập</title>
-    <link rel="stylesheet" href="~/css/site.css" />
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
     <style>
-        * { box-sizing: border-box; }
+        :root {
+            --primary-red: #c62828;
+            --input-bg: #f8f9fa;
+            --text-main: #2d3436;
+            --bg-soft: #fdecea;
+            --border-soft: #e7e7e7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-soft);
+        }
+
         body {
-            margin: 0; height: 100vh; font-family: Arial, sans-serif;
-            background: linear-gradient(rgba(253, 236, 234, 0.85), rgba(253, 236, 234, 0.85)),
-                        url('/images/benhvien.jpg') no-repeat center / cover;
-            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 20px;
         }
+
+        .bg-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)),
+                        url('/images/benhvien.jpg'),
+                        url('https://images.unsplash.com/photo-1583324113626-70df0f43aa2b?q=80&w=1920');
+            background-size: cover;
+            background-position: center;
+            filter: blur(6px);
+            transform: scale(1.05);
+            z-index: 1;
+            pointer-events: none;
+        }
+
         .login-box {
-            width: 420px; background: #fff; padding: 32px;
-            border-radius: 12px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 460px;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 42px 36px;
+            border-radius: 22px;
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.12);
+            border-top: 6px solid var(--primary-red);
+            backdrop-filter: blur(10px);
         }
-        .login-box h2 { text-align: center; margin-bottom: 16px; color: #b71c1c; }
-        .form-group { margin-bottom: 14px; }
-        label { display: block; font-weight: bold; margin-bottom: 6px; }
-        .note { font-size: 0.8em; color: #666; font-weight: normal; }
-        input { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 24px;
+            color: var(--primary-red);
+            font-size: 26px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            font-size: 13.5px;
+        }
+
+        .note {
+            font-size: 0.85em;
+            color: #7f8c8d;
+        }
+
+        .form-group i {
+            position: absolute;
+            bottom: 14px;
+            left: 15px;
+            color: #95a5a6;
+            font-size: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 15px 13px 45px;
+            border-radius: 12px;
+            border: 1px solid var(--border-soft);
+            background: var(--input-bg);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder {
+            color: #9aa0ab;
+        }
+
+        input:focus {
+            border-color: var(--primary-red);
+            background: #fff;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.1);
+        }
+
         button {
-            width: 100%; margin-top: 18px; padding: 12px; background: #c62828;
-            color: #fff; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-red);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 20px rgba(198, 40, 40, 0.18);
         }
-        button:hover { background: #b71c1c; }
-        .error { margin-top: 10px; text-align: center; font-weight: bold; min-height: 20px; }
+
+        button:hover {
+            background: #b71c1c;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .error {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            min-height: 22px;
+            color: #d91e18;
+        }
     </style>
 </head>
 <body>
+    <div class="bg-overlay"></div>
+
     <div class="login-box">
-        <h2>AmbulanceWay <span class="siren-icon">🚨</span></h2>
+        <h2>AmbulanceWay <span>🚨</span></h2>
+
+        @Html.AntiForgeryToken()
 
         <div class="form-group">
             <label>Tên đăng nhập</label>
-            <input id="txtUsername" placeholder="Nhập tài khoản...">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="txtUsername" placeholder="Nhập tài khoản (VD: admin)">
         </div>
 
         <div class="form-group">
             <label>Mật khẩu</label>
+            <i class="fa-solid fa-lock"></i>
             <input type="password" id="txtPassword" placeholder="********">
         </div>
 
@@ -52,12 +188,14 @@
 
         <div class="form-group">
             <label>Trạm / Đơn vị cấp cứu <span class="note">(Dành cho tài xế)</span></label>
-            <input id="txtHospital" placeholder="Nhập tên bệnh viện/trạm...">
+            <i class="fa-solid fa-hospital"></i>
+            <input type="text" id="txtHospital" placeholder="VD: Bệnh viện Chợ Rẫy">
         </div>
 
         <div class="form-group">
             <label>Biển số xe <span class="note">(Dành cho tài xế)</span></label>
-            <input id="txtVehicle" placeholder="Ví dụ: 51G-123.45">
+            <i class="fa-solid fa-truck-medical"></i>
+            <input type="text" id="txtVehicle" placeholder="VD: 51G-123.33">
         </div>
 
         <button type="button" id="btnLogin" onclick="handleLogin()">BẮT ĐẦU CA TRỰC</button>
@@ -71,6 +209,8 @@
             const password = document.getElementById("txtPassword").value.trim();
             const hospital = document.getElementById("txtHospital").value.trim();
             const vehicle = document.getElementById("txtVehicle").value.trim();
+            const tokenElement = document.querySelector('input[name="__RequestVerificationToken"]');
+            const requestToken = tokenElement ? tokenElement.value : '';
             const msg = document.getElementById("msg");
 
             if (!username || !password) {
@@ -78,50 +218,64 @@
                 return;
             }
 
+            msg.style.color = "#2980b9";
+            msg.innerText = "⏳ Đang kiểm tra thông tin...";
+
             try {
-                // Bước 1: Đăng nhập tài khoản hệ thống (POST)
-                // Lưu ý: Gửi dưới dạng FormData để khớp với tham số (string username, string password) trong Controller
                 const formData = new FormData();
                 formData.append("username", username);
                 formData.append("password", password);
+                if (requestToken) {
+                    formData.append("__RequestVerificationToken", requestToken);
+                }
 
                 const loginRes = await fetch("/Account/Login", {
                     method: "POST",
-                    body: formData 
+                    body: formData,
+                    credentials: "same-origin"
                 });
+
+                if (!loginRes.ok) {
+                    showError("Lỗi kết nối server (" + loginRes.status + ")");
+                    return;
+                }
 
                 const loginData = await loginRes.json();
 
                 if (loginData.success) {
-                    // Bước 2: Nếu là tài xế, lưu thông tin ca trực vào Session (LoginAjax)
                     if (hospital || vehicle) {
                         await fetch("/Account/LoginAjax", {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({
                                 hospitalName: hospital,
-                                staffName: username, // Lấy username làm tên nhân viên trực
+                                staffName: username,
                                 vehicleNo: vehicle
                             })
                         });
                     }
-
-                    // Bước 3: Chuyển hướng
-                    window.location.href = loginData.redirectUrl;
+                    window.location.href = loginData.redirectUrl || "/Home/Map";
                 } else {
-                    showError(loginData.message);
+                    showError(loginData.message || "Tài khoản hoặc mật khẩu không đúng!");
                 }
             } catch (err) {
-                showError("Không thể kết nối đến máy chủ!");
-                console.error(err);
+                showError("Lỗi kết nối máy chủ SQL Server!");
+                console.error("Lỗi:", err);
             }
         }
 
         function showError(text) {
             const msg = document.getElementById("msg");
-            msg.style.color = "red";
+            msg.style.color = "#e74c3c";
             msg.innerText = text;
         }
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                handleLogin();
+            }
+        });
     </script>
 </body>
 </html>

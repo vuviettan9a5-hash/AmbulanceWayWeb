@@ -1,7 +1,16 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "D:\\AmbulanceWay\\",
-  "Documents": [],
+  "WorkspaceRootPath": "D:\\AmbulanceWayWeb\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{EA53D05E-8568-F412-034C-B755AD4842EB}|AmbulanceWay.csproj|d:\\ambulancewayweb\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{EA53D05E-8568-F412-034C-B755AD4842EB}|AmbulanceWay.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EA53D05E-8568-F412-034C-B755AD4842EB}|AmbulanceWay.csproj|d:\\ambulancewayweb\\ambulanceway.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
+      "RelativeMoniker": "D:0:0:{EA53D05E-8568-F412-034C-B755AD4842EB}|AmbulanceWay.csproj|solutionrelative:ambulanceway.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -9,11 +18,40 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 0,
           "Children": [
             {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\AmbulanceWayWeb\\appsettings.json",
+              "RelativeDocumentMoniker": "appsettings.json",
+              "ToolTip": "D:\\AmbulanceWayWeb\\appsettings.json",
+              "RelativeToolTip": "appsettings.json",
+              "ViewState": "AgIAAA4AAAAAAAAAAAAAABoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-04-05T06:40:21.207Z",
+              "EditorCaption": ""
+            },
+            {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
+              "Name": "ST:0:0:{56df62a4-05a3-4e5b-aa1a-99371ccfb997}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AmbulanceWay",
+              "DocumentMoniker": "D:\\AmbulanceWayWeb\\AmbulanceWay.csproj",
+              "RelativeDocumentMoniker": "AmbulanceWay.csproj",
+              "ToolTip": "D:\\AmbulanceWayWeb\\AmbulanceWay.csproj",
+              "RelativeToolTip": "AmbulanceWay.csproj",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-04-05T06:35:29.337Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
             }
           ]
         }

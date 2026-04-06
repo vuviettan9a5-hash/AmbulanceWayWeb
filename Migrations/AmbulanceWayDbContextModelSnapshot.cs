@@ -17,7 +17,7 @@ namespace AmbulanceWay.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "9.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -93,7 +93,7 @@ namespace AmbulanceWay.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AmbulanceTrips");
+                    b.ToTable("AmbulanceTrips", (string)null);
                 });
 
             modelBuilder.Entity("AmbulanceWay.Models.Driver", b =>
@@ -136,7 +136,7 @@ namespace AmbulanceWay.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Drivers");
+                    b.ToTable("Drivers", (string)null);
                 });
 
             modelBuilder.Entity("AmbulanceWay.Models.Hospital", b =>
@@ -176,7 +176,7 @@ namespace AmbulanceWay.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Hospitals");
+                    b.ToTable("Hospitals", (string)null);
                 });
 
             modelBuilder.Entity("AmbulanceWay.Models.User", b =>

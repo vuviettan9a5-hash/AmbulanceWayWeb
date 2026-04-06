@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using AmbulanceWay.Data;
@@ -15,7 +15,7 @@ namespace AmbulanceWay.Controllers
             _context = context;
         }
 
-        // --- 1. HIỂN THỊ TRANG ĐĂNG NHẬP (Fix lỗi 405) ---
+        // --- 1. HIỂN THỊ TRANG ĐĂNG NHẬP ---
         [HttpGet]
         public IActionResult Login()
         {
@@ -29,7 +29,6 @@ namespace AmbulanceWay.Controllers
 
         // --- 2. XỬ LÝ LOGIC ĐĂNG NHẬP ---
         [HttpPost]
-        [ValidateAntiForgeryToken] // Bảo mật chống tấn công giả mạo
         public async Task<IActionResult> Login(string username, string password)
         {
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
@@ -52,7 +51,7 @@ namespace AmbulanceWay.Controllers
             // Điều hướng dựa trên quyền
             string redirectUrl = (user.Role?.ToLower() == "admin")
                 ? Url.Action("Index", "Admin")!
-                : Url.Action("Index", "Home")!;
+                : Url.Action("Map", "Home")!;
 
             return Json(new { success = true, redirectUrl });
         }
@@ -92,7 +91,7 @@ namespace AmbulanceWay.Controllers
         }
 
         // --- 5. ĐĂNG XUẤT ---
-        [HttpGet] // Thêm HttpGet để link <a> Logout hoạt động bình thường
+        [HttpGet]
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
@@ -100,7 +99,6 @@ namespace AmbulanceWay.Controllers
         }
     }
 
-    // Model cho Login AJAX
     public class DutyLoginModel
     {
         public string HospitalName { get; set; } = null!;

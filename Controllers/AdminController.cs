@@ -19,12 +19,24 @@ namespace AmbulanceWay.Controllers
             if (role != 1)
                 return RedirectToAction("Login", "Account");
 
-            var users = await _context.Users
-                .Include(u => u.Role)
+            var drivers = await _context.Drivers
                 .AsNoTracking()
                 .ToListAsync();
 
-            return View(users);
+            return View(drivers);
+        }
+
+        public async Task<IActionResult> Drivers()
+        {
+            var role = HttpContext.Session.GetInt32("ROLE");
+            if (role != 1)
+                return RedirectToAction("Login", "Account");
+
+            var drivers = await _context.Drivers
+                .AsNoTracking()
+                .ToListAsync();
+
+            return View(drivers);
         }
     }
 }
